@@ -8,10 +8,9 @@ import {
 } from '@/lib/terminal-api'
 import { ago, cents, daysUntil, pct, pts, shortDate, usd, usdK } from '@/lib/tformat'
 import { PriceChart } from '@/terminal/charts'
+import { Screen } from '@/terminal/shell'
 import { T } from '@/terminal/theme'
-import { Press } from '@/terminal/motion'
-import { Icon, Screen } from '@/terminal/shell'
-import { Attribution, Btn, Card, Delta, GapStrip, Label, Note, Num, ProbBar, Seg, SidePick, Skeleton, Txt } from '@/terminal/ui'
+import { Attribution, Btn, Card, GapStrip, Kpis, Note, Num, Seg, SidePick, Skeleton, TitleRow, Txt } from '@/terminal/ui'
 import { openMarket } from './markets'
 
 const NAME: Record<Asset, string> = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana' }
@@ -31,6 +30,7 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
   const kb = useKalBook(id, kal)
   const hist = useHistory(venue, id)
   const impact = useImpact(venue, id)
+  const [rulesOpen, setRulesOpen] = useState(false)
   const edgeQ = useEdge()
   const polyList = usePoly()
   const [side, setSide] = useState<'yes' | 'no' | null>(null)
@@ -103,20 +103,18 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
     return a && b ? b / a - 1 : null
   }
   const shift = kal ? ET : 0
-  const priceAt = (t: number) => (H ?? []).reduce<number | null>((a, x) => (x.t <= t ? x.p : a), H?.[0]?.p ?? null)
-  const d24 = H && H.length > 1 && mid != null ? mid - (priceAt(now - 86400) ?? mid) : null
 
   const close = kal ? km.data?.closeTime : pm.data ? Date.parse(pm.data.endDate) / 1000 : undefined
   const kpis = [
     { l: multi ? `Chance: ${outcome ?? 'leader'}` : `Chance (${kal ? 'Kalshi' : 'Polymarket'})`, v: mid != null ? pct(mid, 1) : '—', d: bid != null || yesAsk != null ? `${bid != null ? cents(bid) : '—'} bid · ${yesAsk != null ? cents(yesAsk) : '—'} ask` : undefined },
-    ...(em ? [{ l: 'Crada fair', v: fair != null ? pct(fair, 1) : '—', d: `at ${A?.vol ? (A.vol * 100).toFixed(1) : '—'}% realised vol`, accent: true }] : []),
+    ...(em ? [{ l: 'Crada fair', v: fair != null ? pct(fair, 1) : '—', accent: true }] : []),
     kal
       ? { l: 'Volume, 24h', v: km.data ? Math.round(km.data.volume24h).toLocaleString() : '—', d: 'contracts' }
-      : { l: 'Total traded', v: pm.data ? usdK(pm.data.volume) : '—', d: 'all time' },
+      : { l: 'Total traded', v: pm.data ? usdK(pm.data.volume) : '—', },
     kal
       ? { l: 'Open interest', v: km.data ? Math.round(km.data.openInterest).toLocaleString() : '—', d: 'contracts' }
-      : { l: 'Liquidity', v: pm.data?.liquidity ? usdK(pm.data.liquidity) : '—', d: 'in the book' },
-    { l: 'Closes', v: close ? shortDate(close) : '—', d: close ? `${daysUntil(close)} days left` : undefined },
+      : { l: 'Liquidity', v: pm.data?.liquidity ? usdK(pm.data.liquidity) : '—', },
+    { l: 'Closes', v: close ? shortDate(close) : '—', d: close ? `${daysUntil(close)}d` : undefined },
   ]
 
   const tradeUrl = kal ? km.data?.tradeUrl : pm.data?.tradeUrl
@@ -152,46 +150,15 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
 
   return (
     <Screen crumb={crumb} back onRefresh={refresh} refreshing={hist.isRefetching}>
-      <View style={{ gap: 12 }}>
-        <Txt w={700} size={21} lh={27} style={{ letterSpacing: -0.4 }}>{question ?? 'Loading…'}</Txt>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
-          <View>
-            {multi && outcome ? <Txt size={12} color={T.muted}>{outcome}</Txt> : null}
-            <Num w={500} size={48} style={{ letterSpacing: -2, lineHeight: 54 }}>{mid != null ? pct(mid, 1) : '—'}</Num>
-          </View>
-          <View style={{ paddingBottom: 10, gap: 6 }}>
-            {d24 != null ? <Delta v={d24 * 100} size={13} /> : null}
-            <Txt size={11} color={T.faint}>24h</Txt>
-          </View>
-          <View style={{ flex: 1 }} />
-          <View style={{ flexDirection: 'row', gap: 8, paddingBottom: 8 }}>
-            <Press feedback="tap" onPress={() => Share.share({ message: `${question} ${webUrl}` }).catch(() => undefined)} style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: T.raised }} accessibilityLabel="Share">
-              <Icon d="M12 15V3m0 0L7 8m5-5 5 5M5 13v6h14v-6" size={17} />
-            </Press>
-            {tradeUrl ? (
-              <Press feedback="tap" onPress={() => Linking.openURL(tradeUrl)} style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: T.raised }} accessibilityLabel={`Open on ${kal ? 'DFlow' : 'Polymarket'}`}>
-                <Icon d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" size={17} />
-              </Press>
-            ) : null}
-          </View>
-        </View>
-        {fair != null ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ flex: 1 }}><GapStrip market={mid ?? 0} fair={fair} /></View>
-            <Num size={12} color={T.accentInk}>fair {pct(fair)}</Num>
-          </View>
-        ) : null}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {kpis.slice(em ? 2 : 1).map((k) => (
-            <View key={k.l} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: T.surface, borderWidth: 1, borderColor: T.border }}>
-              <Txt size={10.5} lh={13} color={T.faint}>{k.l}</Txt>
-              <Num w={500} size={14}>{k.v}</Num>
-            </View>
-          ))}
-        </View>
+      <TitleRow title={question ?? 'Loading…'} />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Btn label="Share" onPress={() => Share.share({ message: `${question} ${webUrl}` }).catch(() => undefined)} />
+        {tradeUrl ? <Btn label={`Open on ${kal ? 'DFlow' : 'Polymarket'}`} onPress={() => Linking.openURL(tradeUrl)} /> : null}
       </View>
 
-      <Card>
+      <Kpis items={kpis} />
+
+      <Card title="Price" meta={multi && outcome ? outcome : undefined}>
         <View style={{ flexDirection: 'row', gap: 14, marginBottom: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 2, backgroundColor: T.accent }} /><Txt size={12} color={T.faint}>Chance</Txt></View>
           {em ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 2, backgroundColor: T.faint }} /><Txt size={12} color={T.faint}>{NAME[em.asset]} price</Txt></View> : null}
@@ -199,15 +166,14 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
         {H ? <PriceChart series={H} under={em ? under : undefined} fair={fair} marks={moves.map((x) => x.t)} etShift={shift} /> : <Skeleton rows={6} />}
         {moves.length > 0 ? (
           <View style={{ marginTop: 12 }}>
-            <Txt size={12} color={T.muted}>Moments that moved it</Txt>
-            {moves.map((x, i) => {
+                        {moves.map((x, i) => {
               const u = em ? underMove(x.t) : null
               return (
                 <View key={x.t} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 9, borderTopWidth: 1, borderColor: T.rule }}>
                   <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 1, borderColor: T.accentInk, alignItems: 'center', justifyContent: 'center' }}>
                     <Num size={11} color={T.accentInk}>{i + 1}</Num>
                   </View>
-                  <Txt style={{ flex: 1 }}>{shortDate(x.t - shift)} · chance {x.d > 0 ? 'jumped' : 'fell'} from {cents(x.from)} to {cents(x.p)}</Txt>
+                  <Num color={T.muted} style={{ flex: 1 }}>{shortDate(x.t - shift)}   {cents(x.from)} → {cents(x.p)}</Num>
                   <View style={{ alignItems: 'flex-end' }}>
                     <Num color={x.d > 0 ? T.pos : T.neg}>{`${x.d > 0 ? '+' : '−'}${Math.abs(x.d * 100).toFixed(0)} pts`}</Num>
                     {u != null && em ? <Num size={12} color={T.muted}>{`${em.asset} ${u >= 0 ? '+' : '−'}${Math.abs(u * 100).toFixed(1)}%`}</Num> : null}
@@ -251,23 +217,19 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
               const h = hedgeFor({ ...em, yesAsk, noAsk }, pick, stake, A.spot!, A.vol!)
               return (
                 <Txt lh={21}>
-                  {usd(stake)} buys {n.toFixed(1)} {pick.toUpperCase()}, worth <Num color={T.accentInk}>{usd(worth, 2)}</Num> at fair value.
-                  {h && A.perp ? (
-                    <>
-                      {' '}To bet only on the mispricing, <Txt w={600} color={h.direction === 'short' ? T.neg : T.pos}>{h.direction} {h.units.toFixed(em.asset === 'BTC' ? 4 : 3)} {em.asset}-PERP</Txt> on Phoenix <Txt color={T.muted}>(≈{usd(h.notional)})</Txt>.
-                    </>
-                  ) : null}
-                </Txt>
+                  <Num>{usd(stake)} → {n.toFixed(1)} {pick.toUpperCase()}</Num><Txt color={T.faint}>  worth </Txt><Num color={T.accentInk}>{usd(worth, 2)}</Num>
+                  {h && A.perp ? <><Txt color={T.faint}>{'\n'}Hedge </Txt><Txt w={600} color={h.direction === 'short' ? T.neg : T.pos}>{h.direction} {h.units.toFixed(em.asset === 'BTC' ? 4 : 3)} {em.asset}-PERP</Txt></> : null}
+                                  </Txt>
               )
             })()}
             <Seg items={[[10, '$10'], [100, '$100'], [1000, '$1,000']]} value={stake} onChange={setStake} />
             {tradeUrl ? <Btn wide primary label={`Buy ${pick.toUpperCase()} at ${cents(pick === 'yes' ? yesAsk : noAsk)}`} onPress={() => Linking.openURL(tradeUrl)} /> : null}
             {A.perp ? <Btn wide label={`Open ${em.asset}-PERP on Phoenix`} onPress={() => Linking.openURL(A.perp!.url)} /> : null}
-            <Note>Model: {em.asset} {usd(A.spot, A.spot < 100 ? 2 : 0)}, {(A.vol * 100).toFixed(1)}% realised volatility, {daysUntil(em.closeTime)} days left. Not advice. Phoenix is unavailable in the US and UK.</Note>
+            <Note>Not advice. Phoenix unavailable in the US and UK.</Note>
           </View>
         </Card>
       ) : loaded ? (
-        <Card title="Trade this market" meta="Executes on the venue">
+        <Card title="Trade">
           <View style={{ gap: 12 }}>
             <SidePick
               value={pick}
@@ -323,50 +285,29 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
         </Card>
       ) : null}
 
-      <Label>What the news did</Label>
-      <Card body={false}>
-        {impact.isPending ? <View style={{ padding: 16 }}><Skeleton rows={5} /></View> : !impact.data?.stories.length ? (
-          <Txt color={T.muted} style={{ padding: 16 }}>No recent news on this market.</Txt>
-        ) : impact.data.stories.slice(0, 6).map((n, i) => {
+      <Card title="News impact" meta="before → 24h after">
+        {impact.isPending ? <Skeleton rows={4} /> : !impact.data?.stories.length ? <Note>No recent news.</Note> : impact.data.stories.slice(0, 6).map((n, i) => {
           const when = n.minsAgo < 120 ? `${n.minsAgo}m` : n.minsAgo < 2880 ? `${Math.round(n.minsAgo / 60)}h` : `${Math.round(n.minsAgo / 1440)}d`
-          const quiet = n.moves.every((m) => Math.abs(m.after - m.before) < 0.01)
           return (
-            <Press key={i} scale={0.985} onPress={() => Linking.openURL(n.link)} style={{ padding: 16, borderTopWidth: i ? 1 : 0, borderColor: T.rule, gap: 10 }}>
-              <View style={{ gap: 2 }}>
-                <Txt w={500} numberOfLines={2}>{n.title}</Txt>
-                <Txt size={12} color={T.faint}>{n.source} · {when} ago</Txt>
+            <Pressable key={i} onPress={() => Linking.openURL(n.link)} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderColor: T.rule, gap: 6 }}>
+              <View>
+                <Txt numberOfLines={2}>{n.title}</Txt>
+                <Txt size={12} color={T.faint}>{n.source} · {when}</Txt>
               </View>
-              {!n.inRange || !n.moves.length ? (
-                <Txt size={12} color={T.faint}>Before this market&apos;s price history.</Txt>
-              ) : quiet ? (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <View style={{ paddingHorizontal: 8, height: 22, borderRadius: 11, justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' }}><Txt size={11} color={T.muted}>No reaction</Txt></View>
-                  <Txt size={12} color={T.faint}>every outcome within 1 pt over the next 24h</Txt>
-                </View>
-              ) : (
-                <View style={{ gap: 8 }}>
-                  {n.moves.map((m) => {
-                    const d = (m.after - m.before) * 100
-                    const name = impact.data!.binary ? (kal ? 'Yes' : 'Yes') : m.outcome
-                    return (
-                      <View key={m.outcome} style={{ gap: 4 }}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                          {m.mentioned ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: T.accentInk }} /> : null}
-                          <Txt size={13} numberOfLines={1} style={{ flex: 1 }} color={m.mentioned ? T.text : T.muted}>{name}</Txt>
-                          <Num size={12} color={T.faint}>{cents(m.before)} → </Num>
-                          <Num size={12}>{cents(m.after)}</Num>
-                          <Delta v={d} size={11} />
-                        </View>
-                        <ProbBar p={m.after} from={m.before} color={Math.abs(d) < 1 ? T.bar : d > 0 ? T.pos : T.neg} height={2} />
-                      </View>
-                    )
-                  })}
-                </View>
-              )}
-            </Press>
+              {n.inRange && !n.moves.some((m) => Math.round((m.after - m.before) * 100) !== 0) ? <Txt size={12} color={T.faint}>No reaction</Txt> : null}
+              {n.inRange ? n.moves.filter((m) => Math.round((m.after - m.before) * 100) !== 0).map((m) => {
+                const d = Math.round((m.after - m.before) * 100)
+                return (
+                  <View key={m.outcome} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Txt size={12} numberOfLines={1} color={m.mentioned ? T.accentInk : T.muted} style={{ flex: 1 }}>{impact.data!.binary ? 'Yes' : m.outcome}</Txt>
+                    <Num size={12} color={T.faint}>{cents(m.before)} → {cents(m.after)}</Num>
+                    <Num size={12} color={d === 0 ? T.faint : d > 0 ? T.pos : T.neg} style={{ width: 34, textAlign: 'right' }}>{d === 0 ? '0' : `${d > 0 ? '+' : '−'}${Math.abs(d)}`}</Num>
+                  </View>
+                )
+              }) : null}
+            </Pressable>
           )
         })}
-        <Note style={{ paddingHorizontal: 16, paddingBottom: 12 }}>Price just before each story, and 24 hours after.{impact.data?.stories.some((s) => s.moves.some((m) => m.mentioned)) ? ' Purple dot: the outcome the headline names.' : ''}</Note>
       </Card>
 
       {curve.length > 1 && em ? (
@@ -400,16 +341,13 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
 
       {loaded ? (
         <Card title="How it resolves">
-          <Txt color={T.muted}>{kal ? km.data!.rulesPrimary : pm.data!.description || 'See the venue for the full rules.'}</Txt>
-          {em ? <Txt color={T.muted} style={{ marginTop: 10 }}>Kalshi and Polymarket list similar questions with their own price source and cut-off. Check both before trading a gap between venues.</Txt> : null}
+          <Pressable onPress={() => setRulesOpen((o) => !o)}>
+            <Txt color={T.muted} numberOfLines={rulesOpen ? undefined : 3}>{kal ? km.data!.rulesPrimary : pm.data!.description || 'See the venue for the full rules.'}</Txt>
+            {rulesOpen ? null : <Txt size={12} color={T.accentInk} style={{ marginTop: 4 }}>More</Txt>}
+          </Pressable>
         </Card>
       ) : <Skeleton rows={4} />}
 
-      {em && A?.perp ? (
-        <Note>
-          Perp data by Phoenix · {em.asset}-PERP {usd(A.perp.mark, A.perp.mark < 100 ? 2 : 0)} · funding {A.perp.fundingAnnualized >= 0 ? '+' : '−'}{Math.abs(A.perp.fundingAnnualized * 100).toFixed(1)}%/yr · 24h volume {usdK(A.perp.dayVolumeUsd)}
-        </Note>
-      ) : null}
     </Screen>
   )
 }
