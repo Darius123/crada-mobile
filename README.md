@@ -1,63 +1,65 @@
-# crada-mobile
+# Crada Mobile
 
-This is an [Expo](https://expo.dev) development-client app template for Solana Mobile wallets. It uses
-[@solana/kit](https://www.solanakit.com/) and [@wallet-ui/react-native-kit](https://wallet-ui.dev/) to connect to a
-mobile wallet, read account state, and run example wallet actions.
+**A Bloomberg terminal for prediction markets, built for the Solana Seeker.**
 
-## Technologies
+Crada reads every live Polymarket and Kalshi market, flags the ones that are moving or mispriced, and lets you act on it from your phone. Trades are signed by the phone's own wallet (Seed Vault on a Seeker), so Crada never holds funds or keys.
 
-- [@solana/kit](https://www.solanakit.com/)
-- [@wallet-ui/react-native-kit](https://wallet-ui.dev/)
-- [Expo](https://expo.dev)
-- [HeroUI Native](https://heroui.com/docs/native)
-- [Uniwind](https://uniwind.dev/) (Tailwind CSS for React Native)
+Web: [crada.fun](https://crada.fun) · Package: `fun.crada.mobile`
 
-## Included wallet flows
+## What's in the app
 
-- Connect and disconnect a mobile wallet.
-- Read the connected account balance and recent activity for the selected cluster.
-- Show the connected wallet's primary `.skr` domain and a "Seeker verified" badge when it holds a Seeker Genesis Token.
-- Sign a message with the connected account.
-- Sign a memo transaction.
-- Sign a Solana Sign-In payload.
-- Sign and submit a memo transaction after checking the connected account can pay the transaction fee.
+| Tab | What it does |
+| --- | --- |
+| **Markets** | ~440 live Polymarket and Kalshi markets, the most traded in the last 24h, and live signals. |
+| **Signals** | Big moves, whale trades, cross-venue gaps and Edge calls in one feed. **Traders** shows the Polymarket leaderboard; follow anyone and see their latest trades. |
+| **Edge** | Crada's fair value for every BTC, ETH and SOL market, against the crowd. A slider sets your volatility view. **Trade on Crada** lists Crada's own pm-AMM markets on Solana devnet. |
+| **Crypto** | Prices, charts and stats from CoinGecko. |
+| **Wallet** | Connect with Seeker Connect (Seed Vault) or any Mobile Wallet Adapter wallet. Shows balance, `.skr` name and Seeker Genesis Token. |
 
-## Get started
+Market pages show chance, price history, order book, rules, and **news impact**: how each outcome moved in the 24h after a headline.
 
-1. Install dependencies.
+Also:
 
-   ```bash
-   npm install
-   ```
+- **Price alerts.** Set "above" or "below" a level on any market. Alerts live on the phone only and are checked every minute while Crada is open and in the background about every 15 minutes. No account, no push server, no Firebase.
+- **Home-screen widget.** "Crada movers" shows the three biggest 24h moves and refreshes every 30 minutes.
 
-2. Build and run the Android development client.
+## Solana Mobile
 
-   ```bash
-   npm run android
-   ```
+- **Seeker Connect** (`@solana-mobile/seeker-connect-react-native`) for one-tap connect, Sign-in with Solana, message signing and transaction signing through the Seed Vault.
+- **Mobile Wallet Adapter** (`@wallet-ui/react-native-kit`) for every other wallet; the app picks the right path automatically.
+- **Seeker Genesis Token** check and **`.skr`** primary-domain lookup on the Wallet tab.
+- **Wallet-signed trading.** On a Crada pm-AMM market, Crada's server builds the transaction, the phone signs it, and the server submits it. Test USDC and gas come from a faucet button, so a judge with Fake Wallet can trade end to end on devnet.
+- **Wallet sign-in for follows.** Following a trader asks the wallet to sign one short message; the server verifies the Ed25519 signature and issues a 30-day session kept on the device.
 
-This template depends on native modules and `expo-dev-client`, so use a development build instead of Expo Go.
+## CoinGecko
 
-You can start developing by editing the files inside the `src` directory. Expo Router routes live in `src/app`, and
-feature code lives in `src/features`.
+CoinGecko powers the crypto side of Crada:
 
-## Wallet and network notes
+- the **Crypto** tab (prices, market caps, 24h change, charts);
+- the spot price and 90-day realised volatility behind **Edge** fair values;
+- the ticker tape and the wallet's USD balance;
+- settlement of Crada's own pm-AMM markets ("YES if the CoinGecko USD price of BTC falls to $40,000 …").
 
-- Devnet and Testnet have default RPC URLs. Localhost and Mainnet are disabled until you add an RPC URL in
-  Settings > Cluster.
-- The `.skr` domain and Seeker Genesis Token lookups always read from mainnet through the public
-  `https://api.mainnet-beta.solana.com` RPC, whichever cluster is selected.
-- The app asks the selected mobile wallet to approve connection, message signing, sign-in, transaction signing, and
-  transaction submission requests.
-- The sign-and-send demo creates a Memo Program transaction with the text entered in the app. It checks the wallet
-  balance for the estimated fee before submitting.
+The CoinGecko key stays on Crada's server; the app only talks to `crada.fun/api/mobile/*`.
 
-## Learn more
+## Run it
 
-To learn more about developing your project with Expo, look at the following resources:
+Needs Node 20+, Android Studio, and an emulator or a Seeker.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Solana documentation](https://solana.com/docs): Learn how to build on Solana.
-- [Solana Kit documentation](https://www.solanakit.com/): Learn how to use the JavaScript SDK for Solana.
-- [Uniwind documentation](https://uniwind.dev/): Learn how to style your app with Tailwind CSS.
-- [Wallet UI documentation](https://wallet-ui.dev/): Learn how to build wallet-enabled Solana apps on web and mobile.
+```bash
+npm install
+echo "EXPO_PUBLIC_API_URL=https://crada.fun" > .env.local
+npx expo run:android
+```
+
+To test wallet flows on an emulator, install Solana Mobile's [Fake Wallet](https://github.com/solana-mobile/mobile-wallet-adapter/tree/main/android/fakewallet).
+
+## Stack
+
+Expo SDK 58 · React Native 0.88 · expo-router · Reanimated · TanStack Query · `@solana/kit` · `expo-notifications` + `expo-background-task` · `react-native-android-widget`.
+
+Server: Next.js on Netlify (the Crada web app), Upstash Redis for follows, PREDICT's `@pm-amm/sdk` for on-chain markets.
+
+## Not financial advice
+
+Crada shows data and models, not recommendations. Trading on Crada's own markets uses devnet test money.

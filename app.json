@@ -42,7 +42,37 @@
         }
       ],
       "expo-status-bar",
-      "expo-font"
+      "expo-font",
+      "expo-background-task",
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./node_modules/@expo-google-fonts/ibm-plex-mono/500Medium/IBMPlexMono_500Medium.ttf",
+            "./node_modules/@expo-google-fonts/public-sans/600SemiBold/PublicSans_600SemiBold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "Movers",
+              "label": "Crada movers",
+              "description": "Biggest prediction-market moves, last 24h",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000,
+              "previewImage": "./assets/images/widget-preview.png"
+            }
+          ]
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#7c3aed"
+        }
+      ]
     ],
     "scheme": "crada",
     "slug": "crada",

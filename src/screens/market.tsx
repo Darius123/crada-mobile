@@ -8,9 +8,11 @@ import {
 } from '@/lib/terminal-api'
 import { ago, cents, daysUntil, pct, pts, shortDate, usd, usdK } from '@/lib/tformat'
 import { PriceChart } from '@/terminal/charts'
+import { useAlerts } from '@/lib/alerts'
 import { Screen } from '@/terminal/shell'
 import { T } from '@/terminal/theme'
 import { Attribution, Btn, Card, GapStrip, Kpis, Note, Num, Seg, SidePick, Skeleton, TitleRow, Txt } from '@/terminal/ui'
+import { AlertCard } from './alert-card'
 import { openMarket } from './markets'
 
 const NAME: Record<Asset, string> = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana' }
@@ -31,6 +33,8 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
   const hist = useHistory(venue, id)
   const impact = useImpact(venue, id)
   const [rulesOpen, setRulesOpen] = useState(false)
+  const [alertOpen, setAlertOpen] = useState(false)
+  const myAlerts = useAlerts(id)
   const edgeQ = useEdge()
   const polyList = usePoly()
   const [side, setSide] = useState<'yes' | 'no' | null>(null)
@@ -154,7 +158,9 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Btn label="Share" onPress={() => Share.share({ message: `${question} ${webUrl}` }).catch(() => undefined)} />
         {tradeUrl ? <Btn label={`Open on ${kal ? 'DFlow' : 'Polymarket'}`} onPress={() => Linking.openURL(tradeUrl)} /> : null}
+        <Btn label={alertOpen ? 'Close' : 'Alert'} onPress={() => setAlertOpen((o) => !o)} />
       </View>
+      {alertOpen || myAlerts.length ? <AlertCard venue={venue} market={id} title={question ?? ''} price={mid} open={alertOpen} onDone={() => setAlertOpen(false)} /> : null}
 
       <Kpis items={kpis} />
 
