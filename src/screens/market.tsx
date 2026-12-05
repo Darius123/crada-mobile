@@ -157,7 +157,7 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
       <TitleRow title={question ?? 'Loading…'} />
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Btn label="Share" onPress={() => Share.share({ message: `${question} ${webUrl}` }).catch(() => undefined)} />
-        {tradeUrl ? <Btn label={`Open on ${kal ? 'DFlow' : 'Polymarket'}`} onPress={() => Linking.openURL(tradeUrl)} /> : null}
+        {tradeUrl ? <Btn label={`Open on ${kal ? 'Kalshi' : 'Polymarket'}`} onPress={() => Linking.openURL(tradeUrl)} /> : null}
         <Btn label={alertOpen ? 'Close' : 'Alert'} onPress={() => setAlertOpen((o) => !o)} />
       </View>
       {alertOpen || myAlerts.length ? <AlertCard venue={venue} market={id} title={question ?? ''} price={mid} open={alertOpen} onDone={() => setAlertOpen(false)} /> : null}
@@ -245,7 +245,7 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
                 { key: 'no', label: <Txt color={pick === 'no' ? T.text : T.muted}>Buy NO <Num>{noAsk != null ? cents(noAsk) : '—'}</Num></Txt> },
               ]}
             />
-            {tradeUrl ? <Btn wide primary label={`Buy ${pick.toUpperCase()} on ${kal ? 'DFlow' : 'Polymarket'}`} onPress={() => Linking.openURL(tradeUrl)} /> : null}
+            {tradeUrl ? <Btn wide primary label={`Buy ${pick.toUpperCase()} on ${kal ? 'Kalshi' : 'Polymarket'}`} onPress={() => Linking.openURL(tradeUrl)} /> : null}
           </View>
         </Card>
       ) : null}
