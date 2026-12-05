@@ -1,3 +1,4 @@
+import { getTransactionDecoder, getTransactionEncoder } from '@solana/kit'
 import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useSyncExternalStore } from 'react'
 
@@ -70,6 +71,12 @@ export function useCradaWallet() {
       const r = await sc.SeekerConnect.signIn({ statement })
       set({ seeker: { address: r.address, label: state.seeker?.label } })
       return r
+    },
+    /** Sign one serialized transaction with this phone's wallet; returns the signed bytes. */
+    async signTx(bytes: Uint8Array): Promise<Uint8Array> {
+      if (s.seeker && sc) return (await sc.SeekerConnect.signTransactions([bytes]))[0]
+      const signed = await mwa.signTransactions(getTransactionDecoder().decode(bytes))
+      return new Uint8Array(getTransactionEncoder().encode(signed))
     },
     async disconnect() {
       if (s.seeker && sc) {

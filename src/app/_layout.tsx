@@ -39,6 +39,7 @@ export default function Layout() {
         <Stack.Screen name="market/[venue]/[id]" />
         <Stack.Screen name="coin/[id]" />
         <Stack.Screen name="trader/[address]" />
+        <Stack.Screen name="trade/[address]" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="tools" />
       </Stack>

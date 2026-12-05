@@ -1,6 +1,7 @@
 import type { Address } from '@solana/kit'
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useFocusEffect } from 'expo-router'
+import { useCallback, useState } from 'react'
 import { ActivityIndicator, Image, Share, View } from 'react-native'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
@@ -118,6 +119,12 @@ export function WalletScreen() {
   const w = useCradaWallet()
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // Seeker Connect's button is a native Compose view: it crashes if measured while this tab is detached
+  const [onScreen, setOnScreen] = useState(false)
+  useFocusEffect(useCallback(() => {
+    setOnScreen(true)
+    return () => setOnScreen(false)
+  }, []))
   const run = async (fn: () => Promise<unknown>) => {
     setErr(null)
     setBusy(true)
@@ -132,7 +139,7 @@ export function WalletScreen() {
       setBusy(false)
     }
   }
-  const seekerBtn = w.hasSeekerConnect && SeekerConnectButton ? (
+  const seekerBtn = onScreen && w.hasSeekerConnect && SeekerConnectButton ? (
     <SeekerConnectButton enabled={!busy} onPress={() => run(() => w.connectSeeker())} style={{ height: 56, alignSelf: 'stretch' }} />
   ) : null
   const otherBtn = (

@@ -11,6 +11,8 @@ import { Slider } from '@/terminal/slider'
 import { F, T } from '@/terminal/theme'
 import { Attribution, B, Btn, Card, GapStrip, KV, Note, Num, Row, Skeleton, Tabs, TitleRow, Txt } from '@/terminal/ui'
 import { openMarket } from './markets'
+import { PmRow } from './trade'
+import { usePmMarkets } from '@/lib/trade'
 
 type Priced = EdgeMarket & { f: number }
 const KIND = { terminal: 'Price at expiry', 'touch-up': 'Touch ↑', 'touch-down': 'Touch ↓' } as const
@@ -65,9 +67,11 @@ function Distribution({ buckets, spot }: { buckets: Priced[]; spot: number }) {
 }
 
 export function EdgeScreen() {
+  const pm = usePmMarkets()
   const router = useRouter()
   const q = useEdge()
   const [asset, setAsset] = useState<Asset>('BTC')
+  const pmList = (pm.data?.markets ?? []).filter((m) => !m.resolved && m.spec.asset === asset).sort((a, b) => Math.abs(b.edge ?? 0) - Math.abs(a.edge ?? 0))
   const [only, setOnly] = useState(true)
   const [mult, setMult] = useState(1)
   const assets = q.data?.assets
@@ -101,13 +105,7 @@ export function EdgeScreen() {
     <Screen crumb="Edge" onRefresh={() => q.refetch()} refreshing={q.isRefetching}>
       <TitleRow
         title="Edge"
-        finding={
-          top ? (
-            <>
-              <B>{mis.length} of {priced.length} crypto markets</B> look mispriced at {mult.toFixed(2)}× realised volatility. Widest: <B>{top.asset} {top.label.toLowerCase()}</B> trades at {pct(top.mid ?? top.yesAsk ?? 0)} against a fair {pct(top.f)}.
-            </>
-          ) : assets ? `No market looks mispriced at ${mult.toFixed(2)}× realised volatility.` : 'Pricing every BTC, ETH and SOL market…'
-        }
+        finding={top ? <><B>{mis.length} of {priced.length}</B> mispriced at {mult.toFixed(2)}× vol</> : undefined}
       />
       {q.isError ? (
         <Card>
@@ -126,6 +124,10 @@ export function EdgeScreen() {
           <Slider min={0.5} max={2} step={0.05} value={mult} onChange={setMult} label="Volatility, as a multiple of the last 90 days" />
         </View>
       </View>
+
+      <Card title="Trade on Crada" meta="pm-AMM · devnet">
+        {pm.isPending ? <Skeleton rows={3} /> : pmList.length === 0 ? <Txt color={T.muted}>No open {asset} markets right now.</Txt> : pmList.slice(0, 6).map((m, i) => <PmRow key={m.address} m={m} first={i === 0} />)}
+      </Card>
 
       <Card
         title={`Where ${asset} ends 2026: the crowd against Crada`}
