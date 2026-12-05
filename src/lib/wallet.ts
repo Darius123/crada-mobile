@@ -78,6 +78,12 @@ export function useCradaWallet() {
       const signed = await mwa.signTransactions(getTransactionDecoder().decode(bytes))
       return new Uint8Array(getTransactionEncoder().encode(signed))
     },
+    /** Sign a UTF-8 message; returns the signature (or signed payload) bytes. */
+    async signMsg(text: string): Promise<Uint8Array> {
+      const bytes = new TextEncoder().encode(text)
+      if (s.seeker && sc) return (await sc.SeekerConnect.signMessages([s.seeker.address], [bytes]))[0]
+      return await mwa.signMessage(bytes)
+    },
     async disconnect() {
       if (s.seeker && sc) {
         await sc.SeekerConnect.disconnect()
