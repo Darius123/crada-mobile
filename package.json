@@ -13,7 +13,8 @@
     "lint": "expo lint --fix",
     "lint:check": "expo lint",
     "start": "expo start",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "build:release": "./scripts/build-release.sh"
   },
   "displayName": "Crada",
   "description": "Crada: prediction markets, made easy. Native Android app for Solana Seeker.",
