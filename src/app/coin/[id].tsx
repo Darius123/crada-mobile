@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from 'expo-router'
 
-import { CoinFeature } from '@/features/prices/coin-feature'
+import { CoinScreen } from '@/screens/coin'
 
 export default function Coin() {
   const { id } = useLocalSearchParams<{ id: string }>()
-  return <CoinFeature id={String(id)} />
+  return <CoinScreen key={id} id={String(id)} />
 }

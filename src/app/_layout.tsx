@@ -1,80 +1,45 @@
 import '../global.css'
 
-import Ionicons from '@expo/vector-icons/Ionicons'
-import { Tabs } from 'expo-router/js-tabs'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { IBMPlexMono_400Regular, IBMPlexMono_500Medium } from '@expo-google-fonts/ibm-plex-mono'
+import { PublicSans_400Regular, PublicSans_500Medium, PublicSans_600SemiBold, PublicSans_700Bold } from '@expo-google-fonts/public-sans'
+import { useFonts } from 'expo-font'
+import { Stack } from 'expo-router/stack'
+import * as SplashScreen from 'expo-splash-screen'
+import { useEffect } from 'react'
+
 import { AppProviders } from '@/features/core/data-access/app-providers'
-import { setTheme, useTheme } from '@/features/shell/data-access/use-theme'
+import { setTheme } from '@/features/shell/data-access/use-theme'
+import { PeekHost } from '@/terminal/peek'
+import { T } from '@/terminal/theme'
 
 // Crada is black-only: lock the dark theme.
 setTheme('dark')
+SplashScreen.preventAutoHideAsync().catch(() => undefined)
 
 export default function Layout() {
+  const [loaded, error] = useFonts({
+    PublicSans_400Regular,
+    PublicSans_500Medium,
+    PublicSans_600SemiBold,
+    PublicSans_700Bold,
+    IBMPlexMono_400Regular,
+    IBMPlexMono_500Medium,
+  })
+  useEffect(() => {
+    if (loaded || error) SplashScreen.hideAsync().catch(() => undefined)
+  }, [loaded, error])
+  if (!loaded && !error) return null
+
   return (
     <AppProviders>
-      <AppTabs />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: T.ground }, animation: 'slide_from_right' }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="market/[venue]/[id]" />
+        <Stack.Screen name="coin/[id]" />
+        <Stack.Screen name="settings" />
+        <Stack.Screen name="tools" />
+      </Stack>
+      <PeekHost />
     </AppProviders>
-  )
-}
-
-function AppTabs() {
-  const { backgroundColor, isDark, mutedColor, tintColor } = useTheme()
-  const { bottom } = useSafeAreaInsets()
-
-  return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        sceneStyle: { backgroundColor },
-        tabBarActiveTintColor: tintColor,
-        tabBarHideOnKeyboard: true,
-        tabBarInactiveTintColor: mutedColor,
-        tabBarStyle: {
-          backgroundColor,
-          height: 58 + bottom,
-          paddingBottom: bottom + 6,
-          paddingTop: 6,
-          borderTopColor: isDark ? '#1f1f27' : '#E5E7EB',
-        },
-      }}
-    >
-      <Tabs.Screen
-        name="(markets)"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'stats-chart' : 'stats-chart-outline'} size={size} />
-          ),
-          title: 'Markets',
-        }}
-      />
-      <Tabs.Screen
-        name="prices"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'trending-up' : 'trending-up-outline'} size={size} />
-          ),
-          title: 'Prices',
-        }}
-      />
-      <Tabs.Screen
-        name="wallet"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'wallet' : 'wallet-outline'} size={size} />
-          ),
-          title: 'Wallet',
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={size} />
-          ),
-          title: 'Settings',
-        }}
-      />
-      <Tabs.Screen name="tools" options={{ href: null, title: 'Tools' }} />
-    </Tabs>
   )
 }
