@@ -1,0 +1,2 @@
+<div class="bar"><div class="logo"></div><div class="ttl">Markets</div><div class="pill"><span class="dot"></span><span class="m">4ojs…2PYb</span></div></div>
+<div class="tape m"><span>BTC $43,091 <b class="neg">▼12.4%</b></span><span>ETH $1,314 <b class="neg">▼15.3%</b></span><span>SOL $55.78 <b class="neg">▼10.9%</b></span><span>Satoshi moves BTC 48¢ <b class="pos">▲44</b></span></div>

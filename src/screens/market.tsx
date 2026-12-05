@@ -1,16 +1,17 @@
 import { useRouter } from 'expo-router'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { Linking, Pressable, Share, View } from 'react-native'
 
 import { bestEdge, fairValue, hedgeFor, type Asset, type EdgeMarket } from '@/lib/edge'
 import {
-  useEdge, useHistory, useKalBook, useKalMarket, useNews, usePoly, usePolyBook, usePolyMarket, useSpotHistory, type Venue,
+  useEdge, useHistory, useImpact, useKalBook, useKalMarket, usePoly, usePolyBook, usePolyMarket, useSpotHistory, type Venue,
 } from '@/lib/terminal-api'
 import { ago, cents, daysUntil, pct, pts, shortDate, usd, usdK } from '@/lib/tformat'
 import { PriceChart } from '@/terminal/charts'
-import { Screen } from '@/terminal/shell'
 import { T } from '@/terminal/theme'
-import { Attribution, B, Btn, Card, GapStrip, Kpis, Note, Num, Seg, SidePick, Skeleton, TitleRow, Txt } from '@/terminal/ui'
+import { Press } from '@/terminal/motion'
+import { Icon, Screen } from '@/terminal/shell'
+import { Attribution, Btn, Card, Delta, GapStrip, Label, Note, Num, ProbBar, Seg, SidePick, Skeleton, Txt } from '@/terminal/ui'
 import { openMarket } from './markets'
 
 const NAME: Record<Asset, string> = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana' }
@@ -29,7 +30,7 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
   const pb = usePolyBook(id, !kal)
   const kb = useKalBook(id, kal)
   const hist = useHistory(venue, id)
-  const news = useNews(venue, id)
+  const impact = useImpact(venue, id)
   const edgeQ = useEdge()
   const polyList = usePoly()
   const [side, setSide] = useState<'yes' | 'no' | null>(null)
@@ -104,15 +105,6 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
   const shift = kal ? ET : 0
   const priceAt = (t: number) => (H ?? []).reduce<number | null>((a, x) => (x.t <= t ? x.p : a), H?.[0]?.p ?? null)
   const d24 = H && H.length > 1 && mid != null ? mid - (priceAt(now - 86400) ?? mid) : null
-  const um = em ? underMove(now) : null
-
-  const finding: ReactNode = !loaded ? null : (
-    <>
-      {multi && outcome ? <>Leading: <B>{outcome}</B> at <B>{pct(mid ?? 0, 1)}</B>. </> : <>Trading at <B>{mid != null ? pct(mid, 1) : '—'}</B>. </>}
-      {d24 != null && Math.abs(d24) >= 0.02 ? `${d24 > 0 ? 'Up' : 'Down'} ${Math.abs(d24 * 100).toFixed(0)} points in 24h${um != null && em ? ` while ${NAME[em.asset]} ${um < 0 ? 'fell' : 'rose'} ${Math.abs(um * 100).toFixed(1)}%` : ''}. ` : 'Little changed in 24h. '}
-      {fair != null ? <>Crada&apos;s fair value is <B>{pct(fair)}</B>.</> : null}
-    </>
-  )
 
   const close = kal ? km.data?.closeTime : pm.data ? Date.parse(pm.data.endDate) / 1000 : undefined
   const kpis = [
@@ -160,15 +152,46 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
 
   return (
     <Screen crumb={crumb} back onRefresh={refresh} refreshing={hist.isRefetching}>
-      <TitleRow title={question ?? 'Loading…'} finding={finding} />
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Btn label="Share" onPress={() => Share.share({ message: `${question} ${webUrl}` }).catch(() => undefined)} />
-        {tradeUrl ? <Btn label={`Open on ${kal ? 'DFlow' : 'Polymarket'}`} onPress={() => Linking.openURL(tradeUrl)} /> : null}
+      <View style={{ gap: 12 }}>
+        <Txt w={700} size={21} lh={27} style={{ letterSpacing: -0.4 }}>{question ?? 'Loading…'}</Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
+          <View>
+            {multi && outcome ? <Txt size={12} color={T.muted}>{outcome}</Txt> : null}
+            <Num w={500} size={48} style={{ letterSpacing: -2, lineHeight: 54 }}>{mid != null ? pct(mid, 1) : '—'}</Num>
+          </View>
+          <View style={{ paddingBottom: 10, gap: 6 }}>
+            {d24 != null ? <Delta v={d24 * 100} size={13} /> : null}
+            <Txt size={11} color={T.faint}>24h</Txt>
+          </View>
+          <View style={{ flex: 1 }} />
+          <View style={{ flexDirection: 'row', gap: 8, paddingBottom: 8 }}>
+            <Press feedback="tap" onPress={() => Share.share({ message: `${question} ${webUrl}` }).catch(() => undefined)} style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: T.raised }} accessibilityLabel="Share">
+              <Icon d="M12 15V3m0 0L7 8m5-5 5 5M5 13v6h14v-6" size={17} />
+            </Press>
+            {tradeUrl ? (
+              <Press feedback="tap" onPress={() => Linking.openURL(tradeUrl)} style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: T.raised }} accessibilityLabel={`Open on ${kal ? 'DFlow' : 'Polymarket'}`}>
+                <Icon d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" size={17} />
+              </Press>
+            ) : null}
+          </View>
+        </View>
+        {fair != null ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ flex: 1 }}><GapStrip market={mid ?? 0} fair={fair} /></View>
+            <Num size={12} color={T.accentInk}>fair {pct(fair)}</Num>
+          </View>
+        ) : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {kpis.slice(em ? 2 : 1).map((k) => (
+            <View key={k.l} style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: T.surface, borderWidth: 1, borderColor: T.border }}>
+              <Txt size={10.5} lh={13} color={T.faint}>{k.l}</Txt>
+              <Num w={500} size={14}>{k.v}</Num>
+            </View>
+          ))}
+        </View>
       </View>
 
-      <Kpis items={kpis} />
-
-      <Card title="Price, and what moved it" meta={multi && outcome ? outcome : undefined}>
+      <Card>
         <View style={{ flexDirection: 'row', gap: 14, marginBottom: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 2, backgroundColor: T.accent }} /><Txt size={12} color={T.faint}>Chance</Txt></View>
           {em ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 10, height: 2, backgroundColor: T.faint }} /><Txt size={12} color={T.faint}>{NAME[em.asset]} price</Txt></View> : null}
@@ -194,7 +217,6 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
             })}
           </View>
         ) : null}
-        <Note style={{ marginTop: 8 }}>{kal ? 'Daily close on Kalshi' : 'Polymarket prices'}{em ? `; ${NAME[em.asset]} price below.` : '.'}</Note>
         {em ? <Attribution /> : null}
       </Card>
 
@@ -301,22 +323,50 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
         </Card>
       ) : null}
 
-      <Card title="News on this market" meta="Move in chance since each story">
-        {!news.data ? <Skeleton rows={4} /> : news.data.length === 0 ? <Note>No recent news found for this market.</Note> : news.data.map((n, i) => {
-          const pub = now - n.minsAgo * 60
-          const ref = [...(H ?? [])].reverse().find((x) => x.t < pub) ?? H?.[0]
-          const d = ref && mid != null ? mid - ref.p : null
-          const when = n.minsAgo < 120 ? `${n.minsAgo}m ago` : n.minsAgo < 2880 ? `${Math.round(n.minsAgo / 60)}h ago` : `${Math.round(n.minsAgo / 1440)}d ago`
+      <Label>What the news did</Label>
+      <Card body={false}>
+        {impact.isPending ? <View style={{ padding: 16 }}><Skeleton rows={5} /></View> : !impact.data?.stories.length ? (
+          <Txt color={T.muted} style={{ padding: 16 }}>No recent news on this market.</Txt>
+        ) : impact.data.stories.slice(0, 6).map((n, i) => {
+          const when = n.minsAgo < 120 ? `${n.minsAgo}m` : n.minsAgo < 2880 ? `${Math.round(n.minsAgo / 60)}h` : `${Math.round(n.minsAgo / 1440)}d`
+          const quiet = n.moves.every((m) => Math.abs(m.after - m.before) < 0.01)
           return (
-            <Pressable key={i} onPress={() => Linking.openURL(n.link)} style={{ flexDirection: 'row', gap: 14, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderColor: T.rule }}>
-              <View style={{ flex: 1 }}>
-                <Txt>{n.title.replace(/ - [^-]+$/, '')}</Txt>
-                <Txt size={12} color={T.faint}>{n.source} · {when}</Txt>
+            <Press key={i} scale={0.985} onPress={() => Linking.openURL(n.link)} style={{ padding: 16, borderTopWidth: i ? 1 : 0, borderColor: T.rule, gap: 10 }}>
+              <View style={{ gap: 2 }}>
+                <Txt w={500} numberOfLines={2}>{n.title}</Txt>
+                <Txt size={12} color={T.faint}>{n.source} · {when} ago</Txt>
               </View>
-              <Num color={d == null || Math.abs(d) < 0.01 ? T.faint : d > 0 ? T.pos : T.neg}>{d == null ? '—' : Math.abs(d) < 0.01 ? 'flat' : `${d > 0 ? '+' : '−'}${Math.abs(d * 100).toFixed(0)} pts`}</Num>
-            </Pressable>
+              {!n.inRange || !n.moves.length ? (
+                <Txt size={12} color={T.faint}>Before this market&apos;s price history.</Txt>
+              ) : quiet ? (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <View style={{ paddingHorizontal: 8, height: 22, borderRadius: 11, justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.06)' }}><Txt size={11} color={T.muted}>No reaction</Txt></View>
+                  <Txt size={12} color={T.faint}>every outcome within 1 pt over the next 24h</Txt>
+                </View>
+              ) : (
+                <View style={{ gap: 8 }}>
+                  {n.moves.map((m) => {
+                    const d = (m.after - m.before) * 100
+                    const name = impact.data!.binary ? (kal ? 'Yes' : 'Yes') : m.outcome
+                    return (
+                      <View key={m.outcome} style={{ gap: 4 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                          {m.mentioned ? <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: T.accentInk }} /> : null}
+                          <Txt size={13} numberOfLines={1} style={{ flex: 1 }} color={m.mentioned ? T.text : T.muted}>{name}</Txt>
+                          <Num size={12} color={T.faint}>{cents(m.before)} → </Num>
+                          <Num size={12}>{cents(m.after)}</Num>
+                          <Delta v={d} size={11} />
+                        </View>
+                        <ProbBar p={m.after} from={m.before} color={Math.abs(d) < 1 ? T.bar : d > 0 ? T.pos : T.neg} height={2} />
+                      </View>
+                    )
+                  })}
+                </View>
+              )}
+            </Press>
           )
         })}
+        <Note style={{ paddingHorizontal: 16, paddingBottom: 12 }}>Price just before each story, and 24 hours after.{impact.data?.stories.some((s) => s.moves.some((m) => m.mentioned)) ? ' Purple dot: the outcome the headline names.' : ''}</Note>
       </Card>
 
       {curve.length > 1 && em ? (

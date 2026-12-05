@@ -51,3 +51,14 @@ export function routeFor(href: string): { venue: Venue; id: string } | null {
   const m = href.match(/^\/(market|kalshi)\/([^/?#]+)/)
   return m ? { venue: m[1] === 'market' ? 'polymarket' : 'kalshi', id: decodeURIComponent(m[2]) } : null
 }
+
+export interface ImpactMove { outcome: string; before: number; after: number; now: number; mentioned: boolean }
+export interface ImpactStory { title: string; link: string; source: string; minsAgo: number; at: number; moves: ImpactMove[]; inRange: boolean }
+/** Each story with how it moved each outcome: price before it, 24h after, and now. */
+export const useImpact = (v: Venue, id: string) =>
+  useQuery({ queryKey: ['impact', v, id], queryFn: () => fetch(`${API_URL}/api/mobile/impact/${v}/${encodeURIComponent(id)}`).then((r) => r.json() as Promise<{ stories: ImpactStory[]; binary: boolean }>), staleTime: 300_000 })
+
+export interface MoverCause { kind: 'coin' | 'whale' | 'news' | 'game' | 'flow'; label: string; asset?: Asset; change?: number; headline?: string; source?: string }
+export interface Mover { venue: Venue; id: string; q: string; sub?: string; cat: string; img?: string; from: number; now: number; d: number; v24: number; end?: number; thin: boolean; cause: MoverCause }
+export const useMovers = () =>
+  useQuery({ queryKey: ['movers'], queryFn: async () => { const r = await fetch(`${API_URL}/api/mobile/movers`); if (!r.ok) throw new Error(`Crada returned ${r.status}`); return (await r.json()) as { moves: Mover[]; coins: Record<Asset, number> } }, ...live })

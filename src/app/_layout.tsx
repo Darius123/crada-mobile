@@ -9,12 +9,14 @@ import { useEffect } from 'react'
 
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { setTheme } from '@/features/shell/data-access/use-theme'
+import { initWallet } from '@/lib/wallet'
 import { PeekHost } from '@/terminal/peek'
 import { T } from '@/terminal/theme'
 
 // Crada is black-only: lock the dark theme.
 setTheme('dark')
 SplashScreen.preventAutoHideAsync().catch(() => undefined)
+initWallet()
 
 export default function Layout() {
   const [loaded, error] = useFonts({

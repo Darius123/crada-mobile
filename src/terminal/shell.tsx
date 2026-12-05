@@ -1,5 +1,4 @@
 import type { BottomTabBarProps } from 'expo-router/build/layouts/Tabs'
-import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useRouter } from 'expo-router'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Image, RefreshControl, View } from 'react-native'
@@ -8,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Path } from 'react-native-svg'
 
 import { useEdge, useSignals } from '@/lib/terminal-api'
+import { useCradaWallet } from '@/lib/wallet'
 import { Num, Txt } from './text'
 import { Glass, GlassPane } from './glass'
 import { haptic, Press, SPRING, SPRING_LENS } from './motion'
@@ -38,8 +38,8 @@ export function Icon({ d, size = 18, color = T.text, fill }: { d: string; size?:
 /** Top bar: mark, breadcrumb, wallet. Sits inside the glass header. */
 export function TopBar({ crumb, back }: { crumb: ReactNode; back?: boolean }) {
   const router = useRouter()
-  const { account } = useMobileWallet()
-  const addr = account?.address.toString()
+  const w = useCradaWallet()
+  const addr = w.address
   return (
     <View style={{ height: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: PAD }}>
       {back ? (
@@ -56,7 +56,7 @@ export function TopBar({ crumb, back }: { crumb: ReactNode; back?: boolean }) {
         style={{ height: 32, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.10)' }}
         accessibilityLabel={addr ? 'Your wallet' : 'Connect wallet'}
       >
-        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: addr ? T.pos : T.accent }} />
+        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: addr ? (w.via === 'seeker' ? T.accentInk : T.pos) : T.accent }} />
         {addr ? <Num size={12}>{`${addr.slice(0, 4)}…${addr.slice(-4)}`}</Num> : <Txt size={12} w={500}>Connect</Txt>}
       </Press>
     </View>

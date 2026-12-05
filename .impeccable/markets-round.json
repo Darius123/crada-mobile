@@ -1,0 +1,65 @@
+{
+  "title": "Markets home: how should “what’s moving and why” read?",
+  "question": "Same Crada world in all four (black, purple, Public Sans + Plex Mono, live data from today). Pick the structure for the home screen; it sets the pattern for Signals and market pages.",
+  "buildPath": { "value": "code", "toggle": false },
+  "reroll": true,
+  "options": [
+    {
+      "id": "assigned", "kind": "assigned", "kicker": "THE ROLL",
+      "label": "Rising / Falling board",
+      "thesis": "Lead with today’s driver, then two colour-committed regions: what rose, what fell.",
+      "palette": ["#000000", "#062114", "#22080e", "#7c3aed"],
+      "materials": ["region-scale green and red grounds", "driver chart with onset mark"],
+      "viewport": "Driver line (Bitcoin −12.4%, repriced 11 markets, 14:05 onset) above Rising and Falling lists, was→now in cents.",
+      "risk": "Red/green fields can read like a stock app if the driver line is weak.",
+      "html": ".impeccable/mocks/decision/assigned.html", "htmlFrame": "400x890"
+    },
+    {
+      "id": "river", "kind": "dealt",
+      "label": "24h river",
+      "thesis": "A time rail: each cause (a news story, a coin drop, a whale) with the markets it moved hanging off it.",
+      "palette": ["#000000", "#26262b", "#7c3aed", "#e5566f"],
+      "materials": ["time rail", "event clusters"],
+      "viewport": "Category tabs, then events newest first; each lists the markets it repriced with was→now.",
+      "risk": "Fewer markets per screen; quiet hours look empty.",
+      "html": ".impeccable/mocks/decision/dealt-river.html", "htmlFrame": "400x890"
+    },
+    {
+      "id": "ledger", "kind": "dealt",
+      "label": "Movers ledger",
+      "thesis": "One ranked list by size of move; every row draws its move as a slope from was ○ to now ● with its cause.",
+      "palette": ["#000000", "#16161a", "#3fc07a", "#e5566f"],
+      "materials": ["slope bars on a 0–100 axis", "cause tags"],
+      "viewport": "Title + counts, category tabs, then dense rows: question, now %, slope bar, delta, cause · venue.",
+      "risk": "Closest to a standard list; the slope bar must carry the personality.",
+      "html": ".impeccable/mocks/decision/dealt-ledger.html", "htmlFrame": "400x890"
+    },
+    {
+      "id": "course", "kind": "challenger", "catalogId": "notation-diagram-systems-orienteering-map", "verdict": "competitive",
+      "label": "Today’s course",
+      "thesis": "The day’s moves as a numbered purple course, each control paired with a coded cause row and a legend.",
+      "palette": ["#000000", "#7c3aed", "#b9a0ff", "#3a3a41"],
+      "materials": ["numbered control circles", "course line", "coded cause legend"],
+      "viewport": "Title, cause legend with counts (NEWS 4, BTC 11, WHALE 20), then controls 1–6 down a purple line.",
+      "case": "Fuses cleanly: Crada already numbers moments in purple on charts; the course makes that the home screen. Loses only on density.",
+      "risk": "Curated (6–8 moves), so the full 439-market list moves one tap deeper.",
+      "html": ".impeccable/mocks/decision/challenger-course.html", "htmlFrame": "400x890",
+      "hero": "https://impeccable.style/worlds/cards/notation-diagram-systems-orienteering-map-hero.webp"
+    },
+    { "id": "metro", "kind": "challenger", "catalogId": "digital-design-canon-metro-typographic-tiles", "verdict": "declined", "label": "Metro tiles",
+      "thesis": "Giant cropped type and live tiles.", "palette": ["#000000", "#00aba9"], "materials": ["flat tiles"], "viewport": "Panorama of tiles.",
+      "case": "Panorama navigation and colour-flooded tiles fight Material and the brand palette.", "kept": "Big figures as the headline.", "risk": "Reads as Windows Phone." },
+    { "id": "wall", "kind": "challenger", "catalogId": "pop-culture-shelf-streaming-title-card-wall", "verdict": "declined", "label": "Streaming wall",
+      "thesis": "Rows of expanding poster tiles.", "palette": ["#0b0b0d", "#7c3aed"], "materials": ["poster tiles"], "viewport": "Horizontal rows.",
+      "case": "This is the carousel look already rejected as vibecoded.", "kept": "Nothing.", "risk": "Generic." },
+    { "id": "rail", "kind": "challenger", "catalogId": "rw-centre-rail-reference-setting", "verdict": "declined", "label": "Centre-rail page",
+      "thesis": "Twin text columns round a key rail.", "palette": ["#f1ead8", "#1a1a1a", "#c0392b"], "materials": ["ruled paper"], "viewport": "Book page.",
+      "case": "Traders don’t identify with a scholarly edition; text-heavy.", "kept": "One-pixel rules.", "risk": "Too much text." },
+    { "id": "crouwel", "kind": "challenger", "catalogId": "crouwel-grid-specimen", "verdict": "declined", "label": "Grid specimen",
+      "thesis": "Letterforms built on a visible grid.", "palette": ["#ffffff", "#0000ff"], "materials": ["construction grid"], "viewport": "Poster.",
+      "case": "A poster, not a working screen.", "kept": "Strict grid.", "risk": "Costume." },
+    { "id": "variable", "kind": "challenger", "catalogId": "variable-font-specimen", "verdict": "declined", "label": "Font specimen",
+      "thesis": "Axis sliders morph glyphs.", "palette": ["#f7f7f2", "#111111"], "materials": ["glyph grid"], "viewport": "Giant letter.",
+      "case": "No relation to markets.", "kept": "Live readout of a dragged value.", "risk": "Irrelevant." }
+  ]
+}

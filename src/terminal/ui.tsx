@@ -324,3 +324,61 @@ export function LiveNum({ value, text, size = 13, w = 400, color = T.text }: { v
     </Animated.View>
   )
 }
+
+/** A change pill: ▲ 12 pts / ▼ 3.4%, tinted green or red. */
+export function Delta({ v, unit = 'pts', size = 12, digits }: { v: number; unit?: '%' | 'pts' | '¢'; size?: number; digits?: number }) {
+  const up = v > 0, flat = Math.abs(v) < (unit === '%' ? 0.05 : 0.5)
+  const c = flat ? T.faint : up ? T.pos : T.neg
+  const d = digits ?? (unit === '%' ? 1 : 0)
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 3, paddingHorizontal: 6, height: size + 10, borderRadius: (size + 10) / 2, backgroundColor: flat ? 'rgba(255,255,255,0.06)' : up ? 'rgba(63,192,122,0.14)' : 'rgba(229,86,111,0.14)' }}>
+      <Num size={size} w={500} color={c}>{flat ? '—' : `${up ? '▲' : '▼'} ${Math.abs(v).toFixed(d)}${unit === 'pts' ? '' : unit}`}</Num>
+      {unit === 'pts' && !flat ? <Txt size={size - 2} color={c}>pts</Txt> : null}
+    </View>
+  )
+}
+
+/** A thin bar showing a probability; optional ghost marker at where it was. */
+export function ProbBar({ p, from, color = T.accent, height = 3 }: { p: number; from?: number; color?: string; height?: number }) {
+  return (
+    <View style={{ height: height + 6, justifyContent: 'center' }}>
+      <View style={{ height, borderRadius: height, backgroundColor: T.track, overflow: 'hidden' }}>
+        <View style={{ width: `${Math.max(1, Math.min(100, p * 100))}%`, height, backgroundColor: color }} />
+      </View>
+      {from != null ? <View style={{ position: 'absolute', left: `${Math.min(99, from * 100)}%`, width: 2, height: height + 6, marginLeft: -1, backgroundColor: T.muted }} /> : null}
+    </View>
+  )
+}
+
+/** Horizontally swiping cards, snapping per card. */
+export function Carousel({ children, width = 260 }: { children: ReactNode; width?: number }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={width + 12} decelerationRate="fast" contentContainerStyle={{ gap: 12, paddingRight: PAD }} style={{ marginHorizontal: -PAD }}>
+      <View style={{ width: PAD - 12 }} />
+      {children}
+    </ScrollView>
+  )
+}
+
+/** A big tappable stat that doubles as a filter. */
+export function StatTile({ label, value, on, onPress, dot }: { label: string; value: ReactNode; on?: boolean; onPress?: () => void; dot?: ReactNode }) {
+  return (
+    <Press onPress={onPress} feedback="tap" style={{ flex: 1, padding: 12, borderRadius: 12, backgroundColor: on ? T.active : T.surface, borderWidth: 1, borderColor: on ? T.accent : T.border, gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        {dot}
+        <Txt size={11} lh={14} color={on ? T.text : T.muted} numberOfLines={1}>{label}</Txt>
+      </View>
+      {typeof value === 'string' || typeof value === 'number' ? <Num w={500} size={22}>{value}</Num> : value}
+    </Press>
+  )
+}
+
+/** Section label above a block: small caps feel without the text weight. */
+export function Label({ children, right }: { children: ReactNode; right?: ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: -8 }}>
+      <Txt size={12} w={600} color={T.faint} style={{ letterSpacing: 0.6, textTransform: 'uppercase' }}>{children}</Txt>
+      {right}
+    </View>
+  )
+}
