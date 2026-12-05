@@ -2,6 +2,7 @@ import '../global.css'
 
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { setTheme, useTheme } from '@/features/shell/data-access/use-theme'
 
@@ -18,6 +19,7 @@ export default function Layout() {
 
 function AppTabs() {
   const { backgroundColor, isDark, mutedColor, tintColor } = useTheme()
+  const { bottom } = useSafeAreaInsets()
 
   return (
     <Tabs
@@ -29,26 +31,38 @@ function AppTabs() {
         tabBarInactiveTintColor: mutedColor,
         tabBarStyle: {
           backgroundColor,
-          borderTopColor: isDark ? '#1F2937' : '#E5E7EB',
+          height: 58 + bottom,
+          paddingBottom: bottom + 6,
+          paddingTop: 6,
+          borderTopColor: isDark ? '#1f1f27' : '#E5E7EB',
         },
       }}
     >
       <Tabs.Screen
-        name="(wallet)"
+        name="(markets)"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons color={color as string} name={focused ? 'stats-chart' : 'stats-chart-outline'} size={size} />
+          ),
+          title: 'Markets',
+        }}
+      />
+      <Tabs.Screen
+        name="prices"
+        options={{
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons color={color as string} name={focused ? 'trending-up' : 'trending-up-outline'} size={size} />
+          ),
+          title: 'Prices',
+        }}
+      />
+      <Tabs.Screen
+        name="wallet"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
             <Ionicons color={color as string} name={focused ? 'wallet' : 'wallet-outline'} size={size} />
           ),
           title: 'Wallet',
-        }}
-      />
-      <Tabs.Screen
-        name="tools"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
-          ),
-          title: 'Tools',
         }}
       />
       <Tabs.Screen
@@ -60,6 +74,7 @@ function AppTabs() {
           title: 'Settings',
         }}
       />
+      <Tabs.Screen name="tools" options={{ href: null, title: 'Tools' }} />
     </Tabs>
   )
 }
