@@ -3,7 +3,10 @@ import '../global.css'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/js-tabs'
 import { AppProviders } from '@/features/core/data-access/app-providers'
-import { useTheme } from '@/features/shell/data-access/use-theme'
+import { setTheme, useTheme } from '@/features/shell/data-access/use-theme'
+
+// Crada is black-only: lock the dark theme.
+setTheme('dark')
 
 export default function Layout() {
   return (

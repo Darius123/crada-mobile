@@ -2,13 +2,14 @@
   "expo": {
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "backgroundImage": "./assets/images/android-icon-background.png",
+        "backgroundColor": "#000000",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
-      "package": "com.anonymous.crada_mobile",
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "package": "fun.crada.mobile",
       "predictiveBackGestureEnabled": false
     },
     "experiments": {
@@ -19,7 +20,7 @@
     "ios": {
       "icon": "./assets/expo.icon"
     },
-    "name": "Crada Mobile",
+    "name": "Crada",
     "orientation": "portrait",
     "plugins": [
       [
@@ -35,20 +36,21 @@
         {
           "android": {
             "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
+            "imageWidth": 140
           },
-          "backgroundColor": "#208AEF"
+          "backgroundColor": "#000000"
         }
       ],
       "expo-status-bar",
       "expo-font"
     ],
-    "scheme": "crada-mobile",
-    "slug": "crada-mobile",
-    "userInterfaceStyle": "automatic",
+    "scheme": "crada",
+    "slug": "crada",
+    "userInterfaceStyle": "dark",
     "web": {
       "favicon": "./assets/images/favicon.png",
       "output": "static"
-    }
+    },
+    "backgroundColor": "#000000"
   }
 }

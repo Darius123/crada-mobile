@@ -3,3 +3,26 @@
 
 @import 'heroui-native/styles';
 @source '../node_modules/heroui-native/lib';
+
+/* Crada brand: black background, purple (#7c3aed) accent. Dark only. */
+@layer theme {
+  :root {
+    @variant light {
+      --accent: #7c3aed;
+      --accent-foreground: #ffffff;
+    }
+    @variant dark {
+      --background: #000000;
+      --surface: #0b0b0f;
+      --surface-secondary: #121218;
+      --surface-tertiary: #18181f;
+      --overlay: #121218;
+      --field-background: #0b0b0f;
+      --default: #18181f;
+      --border: #1f1f27;
+      --separator: #2a2a33;
+      --accent: #7c3aed;
+      --accent-foreground: #ffffff;
+    }
+  }
+}

@@ -15,8 +15,8 @@
     "start": "expo start",
     "web": "expo start --web"
   },
-  "displayName": "Crada Mobile example",
-  "description": "A Solana mobile app template with Expo, React Native, Solana Kit, Mobile Wallet Adapter actions, and Uniwind.",
+  "displayName": "Crada",
+  "description": "Crada: prediction markets, made easy. Native Android app for Solana Seeker.",
   "usecase": "Mobile",
   "keywords": [
     "expo",
