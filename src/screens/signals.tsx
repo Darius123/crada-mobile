@@ -8,6 +8,7 @@ import { Screen } from '@/terminal/shell'
 import { T } from '@/terminal/theme'
 import { Card, Num, Row, Skeleton, Tabs, Txt } from '@/terminal/ui'
 import { brief, openMarket } from './markets'
+import { TradersView } from './traders'
 
 const LABEL: Record<SignalKind, string> = { move: 'Big move', whale: 'Large trade', gap: 'Venue gap', edge: 'Edge' }
 
@@ -29,7 +30,7 @@ const ago = (t: number) => {
 export function SignalsScreen() {
   const router = useRouter()
   const q = useSignals()
-  const [tab, setTab] = useState<'all' | SignalKind>('all')
+  const [tab, setTab] = useState<'all' | SignalKind | 'traders'>('all')
   const signals = q.data?.signals
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: signals?.length ?? 0 }
@@ -48,8 +49,9 @@ export function SignalsScreen() {
         <Txt w={700} size={26} lh={32} style={{ letterSpacing: -0.6 }}>Signals</Txt>
         {signals ? <Num size={12} color={T.faint}>{signals.length} live</Num> : null}
       </View>
-      <Tabs<'all' | SignalKind> items={[['all', 'All'], ['move', 'Big moves'], ['whale', 'Large trades'], ['gap', 'Venue gaps'], ['edge', 'Edges']]} value={tab} onChange={setTab} counts={signals ? counts : undefined} />
+      <Tabs<'all' | SignalKind | 'traders'> items={[['all', 'All'], ['traders', 'Traders'], ['move', 'Big moves'], ['whale', 'Large trades'], ['gap', 'Venue gaps'], ['edge', 'Edges']]} value={tab} onChange={setTab} counts={signals ? counts : undefined} />
 
+      {tab === 'traders' ? <TradersView /> : (
       <Card title="Live feed" body={false}>
         <View style={{ height: 8 }} />
         {q.isError ? <Txt color={T.muted} style={{ padding: 16 }}>Couldn’t load. Pull to retry.</Txt> : null}
@@ -74,7 +76,7 @@ export function SignalsScreen() {
         })}
         <View style={{ height: 6 }} />
       </Card>
-
+      )}
     </Screen>
   )
 }

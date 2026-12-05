@@ -62,3 +62,8 @@ export interface MoverCause { kind: 'coin' | 'whale' | 'news' | 'game' | 'flow';
 export interface Mover { venue: Venue; id: string; q: string; sub?: string; cat: string; img?: string; from: number; now: number; d: number; v24: number; end?: number; thin: boolean; cause: MoverCause }
 export const useMovers = () =>
   useQuery({ queryKey: ['movers'], queryFn: async () => { const r = await fetch(`${API_URL}/api/mobile/movers`); if (!r.ok) throw new Error(`Crada returned ${r.status}`); return (await r.json()) as { moves: Mover[]; coins: Record<Asset, number> } }, ...live })
+
+export interface TraderTrade { timestamp: number; side: 'BUY' | 'SELL'; title: string; outcome?: string; price: number; usdcSize: number; size: number; icon?: string; name?: string; slug?: string }
+export interface TraderPosition { title: string; outcome?: string; currentSize: number; avgPrice: number; currentPrice: number; currentValue: number; totalPnl: number; percentPnl: number; icon?: string; status?: string }
+export const useTrader = (address: string) =>
+  useQuery({ queryKey: ['trader', address], queryFn: async () => { const r = await fetch(`${API_URL}/api/mobile/trader/${address}`); if (!r.ok) throw new Error(`Crada returned ${r.status}`); return (await r.json()) as { activity: TraderTrade[]; positions: TraderPosition[] } }, staleTime: 60_000 })
