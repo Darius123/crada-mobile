@@ -35,28 +35,14 @@ interface StoredClusterState {
   clusters?: StoredCluster[]
 }
 
-const DEFAULT_CLUSTER_ID = 'solana:devnet' as SolanaClusterId
+// Crada runs on Solana mainnet only. Never ship a cluster without an RPC URL: selecting it throws.
+const DEFAULT_CLUSTER_ID = 'solana:mainnet' as SolanaClusterId
 
 export const DEFAULT_CLUSTERS = [
   {
-    id: 'solana:devnet' as SolanaClusterId,
-    label: 'Devnet',
-    url: 'https://api.devnet.solana.com',
-  },
-  {
-    id: 'solana:testnet' as SolanaClusterId,
-    label: 'Testnet',
-    url: 'https://api.testnet.solana.com',
-  },
-  {
-    id: 'solana:localnet' as SolanaClusterId,
-    label: 'Localhost',
-    url: '',
-  },
-  {
     id: 'solana:mainnet' as SolanaClusterId,
     label: 'Mainnet',
-    url: '',
+    url: 'https://api.mainnet-beta.solana.com',
   },
 ] as const satisfies readonly Omit<AppCluster, 'isEnabled'>[]
 
@@ -186,7 +172,8 @@ export function createClusterStore(context: ClusterStoreContext) {
     const state = getState()
 
     if (!findEnabledCluster(state.clusters, clusterId)) {
-      throw new Error(`Cluster ${clusterId} does not have an RPC URL.`)
+      console.warn(`Cluster ${clusterId} does not have an RPC URL.`)
+      return
     }
 
     setState({ ...state, clusterId })

@@ -17,7 +17,7 @@ import { Glass } from '@/terminal/glass'
 import { haptic } from '@/terminal/motion'
 import { Screen } from '@/terminal/shell'
 import { T } from '@/terminal/theme'
-import { Attribution, Btn, Card, KV, Num, TextSel, TitleRow, Txt } from '@/terminal/ui'
+import { Attribution, Btn, Card, KV, Num, TitleRow, Txt } from '@/terminal/ui'
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`
 const money = (v: number) => `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -46,7 +46,7 @@ function DeviceCard({ sgt, seedVault }: { sgt?: boolean; seedVault?: boolean }) 
 
 function Connected({ addr }: { addr: string }) {
   const w = useCradaWallet()
-  const { cluster, clusters, setCluster } = useAppCluster()
+  const { cluster } = useAppCluster()
   const a = addr as Address
   const balance = useGetBalance(a)
   const sol = useQuery({ queryKey: ['coin', 'solana', 1], queryFn: () => api.coin('solana', 1), staleTime: 60_000 })
@@ -59,7 +59,6 @@ function Connected({ addr }: { addr: string }) {
   const solAmt = balance.data ? Number(balance.data.value) / 1e9 : null
   const price = sol.data?.coin.price ?? null
   const name = typeof skr === 'string' ? skr : (skr as { domain?: string } | null | undefined)?.domain ?? null
-  const usable = clusters.filter((c) => c.id === 'solana:devnet' || c.id === 'solana:mainnet')
   const seeker = w.via === 'seeker'
 
   return (
@@ -79,7 +78,6 @@ function Connected({ addr }: { addr: string }) {
           ['Wallet', seeker ? 'Seed Vault' : w.label ?? 'Wallet'],
           ['.skr name', name ?? '—'],
           ['Genesis Token', sgt == null ? '…' : sgt ? 'Held' : 'Not held'],
-          ['Network', <TextSel key="n" items={usable.map((c) => [c.id, c.label] as [string, string])} value={cluster.id} onChange={(id) => setCluster(id as typeof cluster.id)} />],
         ]} />
       </Card>
 
