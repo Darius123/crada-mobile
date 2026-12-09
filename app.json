@@ -30,7 +30,7 @@
       ],
       "package": "fun.crada.mobile",
       "predictiveBackGestureEnabled": false,
-      "versionCode": 3
+      "versionCode": 4
     },
     "experiments": {
       "reactCompiler": true,
@@ -103,6 +103,6 @@
       "output": "static"
     },
     "backgroundColor": "#000000",
-    "version": "1.0.2"
+    "version": "1.0.3"
   }
 }

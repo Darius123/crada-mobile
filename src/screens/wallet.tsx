@@ -2,7 +2,7 @@ import type { Address } from '@solana/kit'
 import { useQuery } from '@tanstack/react-query'
 import { useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
-import { ActivityIndicator, Image, Share, View } from 'react-native'
+import { ActivityIndicator, Image, Linking, Share, View } from 'react-native'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { useGetBalance } from '@/features/wallet/data-access/use-get-balance'
@@ -21,6 +21,20 @@ import { Attribution, Btn, Card, KV, Num, TitleRow, Txt } from '@/terminal/ui'
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`
 const money = (v: number) => `$${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
+/** Terms + privacy, reachable from inside the app (dApp Store Developer Agreement §2.1). */
+function Legal() {
+  const link = (label: string, url: string) => (
+    <Txt size={12} color={T.muted} onPress={() => Linking.openURL(url).catch(() => undefined)} style={{ textDecorationLine: 'underline' }}>{label}</Txt>
+  )
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 12 }}>
+      {link('Terms of Service', 'https://crada.fun/terms')}
+      <Txt size={12} color={T.muted}>·</Txt>
+      {link('Privacy Policy', 'https://crada.fun/privacy')}
+    </View>
+  )
+}
 
 /** This phone, as Crada sees it. The model check is UI-only; the SGT is the proof. */
 function DeviceCard({ sgt, seedVault }: { sgt?: boolean; seedVault?: boolean }) {
@@ -155,6 +169,7 @@ export function WalletScreen() {
           {err ? <Txt size={12} color={T.neg}>{err}</Txt> : null}
         </>
       )}
+      <Legal />
     </Screen>
   )
 }
