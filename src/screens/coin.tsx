@@ -25,7 +25,8 @@ export function CoinScreen({ id }: { id: string }) {
   const on = useMarketsOn()
   const edge = useEdge()
   const c = q.data?.coin
-  const markets = c ? on(c).slice(0, 12) : []
+  const all = c ? on(c) : []
+  const markets = all.slice(0, 12)
   const asset = EDGE_ASSET[id]
   const a = asset ? edge.data?.assets[asset] : undefined
   const edges = asset ? (edge.data?.markets ?? []).filter((m) => m.asset === asset && m.edge > 0.01).sort((x, y) => y.edge - x.edge).slice(0, 4) : []
@@ -43,7 +44,7 @@ export function CoinScreen({ id }: { id: string }) {
           </View>
           <Txt size={15} lh={22} color={T.muted}>
             {c.name} is <B>{money(c.price)}</B>, {(c.ch24h ?? 0) >= 0 ? 'up' : 'down'} {Math.abs(c.ch24h ?? 0).toFixed(1)}% today.
-            {markets.length ? <> <B>{markets.length} prediction market{markets.length > 1 ? 's' : ''}</B> ride on it{asset && edges.length ? <>, and Edge flags <B>{edges.length}</B> as mispriced</> : null}.</> : ' No prediction market tracks it yet.'}
+            {all.length ? <> <B>{all.length} prediction market{all.length > 1 ? 's' : ''}</B> ride on it{asset && edges.length ? <>, and Edge flags <B>{edges.length}</B> as mispriced</> : null}.</> : ' No prediction market tracks it yet.'}
           </Txt>
 
           <Kpis items={[

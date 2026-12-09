@@ -6,7 +6,7 @@ import { bestEdge, fairValue, hedgeFor, type Asset, type EdgeMarket } from '@/li
 import {
   useEdge, useHistory, useImpact, useKalBook, useKalMarket, usePoly, usePolyBook, usePolyMarket, useSpotHistory, type Venue,
 } from '@/lib/terminal-api'
-import { ago, cents, daysUntil, pct, pts, shortDate, usd, usdK } from '@/lib/tformat'
+import { ago, cents, closeDate, daysUntil, pct, pts, shortDate, usd, usdK } from '@/lib/tformat'
 import { PriceChart } from '@/terminal/charts'
 import { useAlerts } from '@/lib/alerts'
 import { Screen } from '@/terminal/shell'
@@ -118,7 +118,7 @@ export function MarketScreen({ venue, id }: { venue: Venue; id: string }) {
     kal
       ? { l: 'Open interest', v: km.data ? Math.round(km.data.openInterest).toLocaleString() : '—', d: 'contracts' }
       : { l: 'Liquidity', v: pm.data?.liquidity ? usdK(pm.data.liquidity) : '—', },
-    { l: 'Closes', v: close ? shortDate(close) : '—', d: close ? `${daysUntil(close)}d` : undefined },
+    { l: 'Closes', v: close ? closeDate(close) : '—', d: close ? `${daysUntil(close)}d` : undefined },
   ]
 
   const tradeUrl = kal ? km.data?.tradeUrl : pm.data?.tradeUrl

@@ -86,7 +86,8 @@ Server: Next.js on Netlify (the Crada web app), Upstash Redis for follows.
 
 | Version | Notes |
 | --- | --- |
-| **1.0.3** | Live on the Solana dApp Store. Terms of Service and Privacy Policy links in the Wallet tab; fixes a crash when opening Wallet from a market page. |
+| **1.0.4** | Big numbers read as $1.02T / $35.4B instead of $1017156.53M; coin pages count every prediction market on the coin; far-off close dates show the year. |
+| 1.0.3 | Live on the Solana dApp Store. Terms of Service and Privacy Policy links in the Wallet tab; fixes a crash when opening Wallet from a market page. |
 | 1.0.2 | Drops storage and other unused Android permissions. |
 | 1.0.1 | Solana mainnet only: removed the network switch (selecting Mainnet crashed 1.0.0) and the devnet pm-AMM test trading, so the app never asks a wallet to sign a transaction. Errors show a "Try again" screen instead of closing the app. |
 | 1.0.0 | First release. |
