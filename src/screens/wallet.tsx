@@ -131,11 +131,16 @@ export function WalletScreen() {
   const w = useCradaWallet()
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  // Seeker Connect's button is a native Compose view: it crashes if measured while this tab is detached
+  // Seeker Connect's button is a native Compose view: it crashes if measured while this tab is detached. Focus fires
+  // before the screen is attached when you jump here from a stacked screen (the header "Connect" pill on a market
+  // page), so mount it only once the screen has finished arriving.
   const [onScreen, setOnScreen] = useState(false)
   useFocusEffect(useCallback(() => {
-    setOnScreen(true)
-    return () => setOnScreen(false)
+    const t = setTimeout(() => setOnScreen(true), 600)
+    return () => {
+      clearTimeout(t)
+      setOnScreen(false)
+    }
   }, []))
   const run = async (fn: () => Promise<unknown>) => {
     setErr(null)
